@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pink Listener</title>
+<style>body{margin:0}[hidden]{display:none!important}:root{color-scheme:light}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@600&display=swap">
+<style>
+/* Layout: tab bar, then single column; writing view = answer sheet + helper column */
+:root{--bg:#fcf1f5;--card:#fff;--ink:#2c1830;--muted:#755d75;--line:#efd5e0;--accent:#b92c6b;--on:#fff;--soft:#fbdfea;--good:#1b7350;--goodbg:#dcf3e8;--warn:#8a5700;--warnbg:#fdeecb;--bad:#b0231c;--badbg:#fbdedb;
+--fd:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--fb:"Figtree",ui-sans-serif,system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#190f1a;--card:#261828;--ink:#f7e9f2;--muted:#c0a5bc;--line:#432c45;--accent:#ff80b2;--on:#2a0a19;--soft:#4a2039;--good:#7fdcb0;--goodbg:#143a2b;--warn:#f4c767;--warnbg:#402f0b;--bad:#ff9d94;--badbg:#471c1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#190f1a;--card:#261828;--ink:#f7e9f2;--muted:#c0a5bc;--line:#432c45;--accent:#ff80b2;--on:#2a0a19;--soft:#4a2039;--good:#7fdcb0;--goodbg:#143a2b;--warn:#f4c767;--warnbg:#402f0b;--bad:#ff9d94;--badbg:#471c1a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{display:flex;align-items:center;gap:12px;padding-block:14px 6px}
+.logo{font:800 22px var(--fd);margin-right:auto;white-space:nowrap}header .mini{white-space:nowrap}.logo em{font-style:normal;color:var(--accent)}
+#sync{font-size:12px;color:var(--muted);text-align:right}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding-block:8px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+nav button,.seg button{border:0;background:none;color:var(--muted);font:700 15px var(--fb);padding:8px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+nav button[aria-current="page"],.seg button.on{background:var(--accent);color:var(--on)}
+main,.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+h1,h2,h3{font-family:var(--fd);line-height:1.15;margin:0;text-wrap:balance}h1{font-size:clamp(26px,5vw,38px);font-weight:800}h2{font-size:20px}h3{font-size:17px}h4{margin:14px 0 4px;font-size:14px}
+p{margin:6px 0}ul,ol{margin:8px 0;padding-left:22px}li{margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.center{justify-content:center}.grow{flex:1}
+.btn,.mini{font:700 15px var(--fb);border:1.5px solid var(--accent);background:var(--accent);color:var(--on);border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn.ghost,.mini{background:transparent;color:var(--accent)}.mini{font-size:13px;padding:4px 10px;border-width:1px}
+.btn:disabled,.mini:disabled{opacity:.55;cursor:default}.big2{font-size:17px;padding:13px 22px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;max-width:100%;min-width:0}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;vertical-align:-3px}
+select{flex:1 1 220px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tiles small{display:block;color:var(--muted)}.tiles b,.big{font:800 36px var(--fd);font-variant-numeric:tabular-nums}
+.big small{font-size:18px;color:var(--muted)}
+.tip{background:var(--soft);border-radius:10px;padding:10px 14px}
+.ruler{position:relative;height:88px;margin:14px 0 4px}
+.bands{position:absolute;left:0;right:0;top:34px;height:30px;border-radius:8px;overflow:hidden;background:var(--line)}
+.bands span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:800 14px var(--fd)}
+.b1{background:var(--warnbg);color:var(--warn)}.b2{background:var(--soft);color:var(--accent)}.c1{background:var(--goodbg);color:var(--good)}
+.pin{position:absolute;top:0;height:68px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.pin b{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:600 14px var(--fm);font-style:normal;border-radius:6px;padding:1px 7px}
+.ticks span{position:absolute;top:68px;transform:translateX(-50%);font:600 12px var(--fm);color:var(--muted)}.ticks span:last-child{transform:translateX(-100%)}
+.plan{list-style:none;padding:0}.plan li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:8px;margin:0}.plan li.next{background:var(--soft)}.plan li.done span{text-decoration:line-through;color:var(--muted)}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-weight:700;font-size:14px}.count{font:800 20px var(--fd);color:var(--accent)}
+.seg{display:flex;gap:4px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;align-self:flex-start;max-width:100%}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.ttabs{display:flex;gap:8px;margin:12px 0}.ttab{flex:1;font:700 14px var(--fb);color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:10px;padding:6px;cursor:pointer}.ttab.on{border-color:var(--accent);background:var(--soft)}.ttab small{display:block;font-weight:400;color:var(--muted)}
+.prompt{font-size:17px;font-weight:500;white-space:pre-wrap}
+.sheet{padding:0;overflow:clip}
+.bartop{position:sticky;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:3;background:var(--card);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px}
+.clock{font:600 24px var(--fm);min-width:72px}.clock.low{color:var(--warn)}.clock.over{color:var(--bad)}
+.tline,.meter{height:4px;background:var(--line)}.tline i,.meter i{display:block;height:100%;width:0;background:var(--accent)}.meter{margin-top:2px}.meter i.good{background:var(--good)}.meter i.warn{background:var(--warn)}.meter i.bad{background:var(--bad)}
+#editor{width:100%;min-height:380px;border:0;border-left:3px solid var(--soft);border-radius:0;resize:vertical;line-height:1.75;padding:16px 18px;margin:0}
+.tools{padding:10px 16px;border-top:1px solid var(--line);font-size:14px}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-weight:700;font-size:13px;background:var(--line);white-space:nowrap}.good.pill,.chip.good{background:var(--goodbg);color:var(--good)}.pill.warn,.chip.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.chip{display:inline-block;background:var(--soft);border-radius:6px;padding:0 8px;margin:0 4px 4px 0;font-size:13px}
+.stats{display:flex;justify-content:space-between;font-size:13px;gap:6px}.stats b{display:block;font:800 22px var(--fd)}
+.check{list-style:none;padding:0;font-size:14px}.check label,.plan label{display:flex;gap:8px;align-items:flex-start}.check input,.plan input{flex:none;margin-top:2px}
+summary{cursor:pointer;font:600 17px var(--fd)}
+.phrase,.opt,.item{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:9px;padding:8px 11px;margin-bottom:6px;cursor:pointer}
+.phrase:hover,.opt:not(:disabled):hover,.item:hover{border-color:var(--accent)}
+.opt.ok{background:var(--goodbg);border-color:var(--good)}.opt.no{background:var(--badbg);border-color:var(--bad)}.opt:disabled{cursor:default}
+.busy{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.spin{width:28px;height:28px;border:4px solid var(--soft);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.notice{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px}
+.scorehead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.scorehead>div:last-child{flex:1 1 220px}.scorehead .big{font-size:60px;line-height:1}
+.tres{border-top:1px solid var(--line);padding-top:16px;margin:16px 0}
+.crit>div{display:grid;grid-template-columns:130px 1fr 34px;gap:10px;align-items:center;margin:7px 0;font-size:14px}.crit em{font-style:normal;font-weight:700}
+.bar{position:relative;height:9px;background:var(--line);border-radius:9px}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}.bar b{position:absolute;left:78%;top:-3px;bottom:-3px;width:2px;background:var(--good)}
+.paper{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px;margin:8px 0;line-height:1.75}
+mark{background:var(--badbg);color:var(--ink);border-bottom:2px solid var(--bad)}sup{font-size:10px;color:var(--bad)}
+.errs li span{display:block;color:var(--muted);font-size:14px}.errs s{color:var(--bad)}.errs strong,.ups strong{color:var(--good)}
+.ups,.list{list-style:none;padding:0}.ups li,.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.list .item{flex:1 1 200px;width:auto;margin:0}.item small{display:block;color:var(--muted)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.flash{width:100%;min-height:200px;border:2px solid var(--accent);background:var(--card);color:var(--ink);border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}.flash span{font:800 clamp(24px,5vw,34px) var(--fd)}.flash small{color:var(--muted)}
+#uptext{width:100%;margin:8px 0}
+.chart{width:100%;height:auto}.chart polyline{fill:none;stroke:var(--accent);stroke-width:3}.chart circle{fill:var(--accent)}.chart text{fill:var(--muted);font:12px var(--fm)}.chart .grid{stroke:var(--line)}.chart .goal{stroke:var(--good);stroke-width:2;stroke-dasharray:7 5}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 18px;z-index:20;width:max-content;max-width:90vw}
+@media (max-width:820px){.workspace{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.crit>div{grid-template-columns:110px 1fr 30px}}
+
+a{color:var(--accent)}a.mini{text-decoration:none;white-space:nowrap}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin-top:12px}.parts .item{margin:0}
+div.bartop{padding:10px 14px;top:calc(env(safe-area-inset-top,0px) + 54px)}.bartop .ttab{flex:0 0 auto;min-width:52px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.pane{overflow-wrap:anywhere}#passage{line-height:1.75;margin-top:10px}.bank{list-style:none;padding:0}
+.gapw{white-space:nowrap}.gapw b{font:600 12px var(--fm);color:var(--accent);margin-right:3px}.gap{width:130px;padding:1px 8px}.gap.ok{border-color:var(--good);background:var(--goodbg)}.gap.no{border-color:var(--bad);background:var(--badbg)}
+.qq{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;margin-bottom:18px}.qn{font:600 14px var(--fm);color:var(--accent);padding-top:8px}.qq select{width:100%}
+label.opt{display:block}.fb{border-radius:9px;padding:8px 11px;margin-top:6px;font-size:14px}.fb.ok{background:var(--goodbg)}.fb.no{background:var(--badbg)}.ex{white-space:pre-wrap}
+input[type=radio]{accent-color:var(--accent)}mark.hl{background:var(--warnbg);color:var(--ink);border:0}.tools{border:0;padding:0}
+@media (min-width:821px){.pane{max-height:calc(100vh - 170px);overflow:auto}}
+@media (max-width:820px){.split{grid-template-columns:minmax(0,1fr)}div.bartop{position:static}}
+.play{min-width:150px;margin-bottom:8px}.play.on{background:var(--soft);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);padding:0}
+details.card summary{cursor:pointer}
+.lyr .ln{padding:4px 10px;border-radius:8px;line-height:2.1;font-size:18px}.lyr .ln.cur{background:var(--soft)}
+.blank{color:var(--muted);letter-spacing:1px}.rw.ok{color:var(--good);font-weight:700}.rw.no{color:var(--bad);font-weight:700}
+.lyr input.gap{width:120px}#sl{width:100%}.srow{display:flex;gap:8px;align-items:center;margin:6px 0}.srow span{min-width:0;overflow-wrap:anywhere}.tin{width:84px}
+</style></head>
+<body>
+<div class="wrap">
+<header><div class="logo">Pink <em>Listener</em></div><button class="mini" data-act="theme">Kun / tun</button></header>
+<nav aria-label="Bo‘limlar"><button data-act="nav" data-v="home">Bosh sahifa</button><button data-act="nav" data-v="practice">Mashq</button><button data-act="nav" data-v="songs">Qo‘shiq</button><button data-act="nav" data-v="dict">Diktant</button><button data-act="nav" data-v="guide">Strategiya</button><button data-act="nav" data-v="results">Natijalar</button></nav>
+<main id="main"></main>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
+const TFN=["True","False","Not Given"];
+const D=s=>s.trim().split("\n").map(l=>({v:l[0],t:l.slice(3).trim()}));
+const sh=(s,t,o,a,w)=>({audio:D(s),t,o,a,w});
+const sp=(v,t)=>[{v:"N",t:"Speaker "+v+"."},{v:v%2?"A":"B",t}];
+const TESTS=[
+{id:"t1",name:"Test 1",parts:[
+{p:1,title:"Short conversations",q:[
+sh(`A: Excuse me, does this bus go to the university?
+B: No, that's the number twelve. You need the twenty-one, and it leaves from the stop across the road.`,"Which bus should the man take?",["Number 12","Number 21","Number 2"],1,"“You need the twenty-one”."),
+sh(`A: I'll have the soup, please. And could I have the bread without butter?
+B: Of course. Would you like anything to drink?
+A: Just water, thanks. I'm in a hurry. I have a train at six.`,"Why does the woman want a quick meal?",["She has an exam.","She is meeting a friend.","She has a train to catch."],2,"“I have a train at six”."),
+sh(`A: I tried to call you yesterday, but your phone was off.
+B: Yes, the battery died and I couldn't find my charger anywhere. I found it this morning under the sofa.`,"Why was the man’s phone off?",["Its battery was empty.","He had lost it.","It was broken."],0,"“the battery died”."),
+sh(`A: The hotel looked great in the photos, but the room was tiny.
+B: Was the staff friendly at least?
+A: Very. They even gave us a bigger room on the second night.`,"What did the woman like about the hotel?",["The photographs","The friendly staff","The size of her first room"],1,"Xodimlar do‘stona edi."),
+sh(`A: Have you decided what to do for your birthday?
+B: I wanted a big party, but it's too expensive. So I'll just invite five friends for dinner at home and cook myself.`,"What will the woman do on her birthday?",["Have a big party","Go to a restaurant","Cook dinner for a few friends"],2,"“invite five friends for dinner at home and cook”."),
+{audio:D(`A: Attention, please. The ten-fifteen train to Samarkand has been delayed by twenty minutes because of a technical problem. Passengers are asked to wait in the main hall. The train will now leave from platform four.`),t:"What are passengers asked to do?",o:["Wait in the main hall","Go to platform four immediately","Ask for a refund"],a:0,w:"“asked to wait in the main hall”."}]},
+{p:2,title:"Joining a swimming class",audio:D(`A: Good morning, Riverside Sports Centre.
+B: Hello. I'd like some information about your adult swimming classes.
+A: Certainly. We have classes for beginners on Tuesdays and for improvers on Thursdays. Which would you like?
+B: I haven't swum since school, so I think beginners. How long is each lesson?
+A: It lasts forty-five minutes, starting at half past seven in the evening.
+B: That's perfect. How much is it?
+A: It's thirty-six pounds for a month, and the first lesson is free. You'll need to bring a swimming cap, but towels are provided.
+B: Great. And where exactly is the pool?
+A: It's next to the library on Mill Road.`),
+notes:"Class: [[1]] swimming\nDay: [[2]]\nLesson length: [[3]] minutes\nPrice per month: £[[4]]\nBring a swimming [[5]]\nLocated on [[6]] Road",
+q:[{a:["beginners","beginner"],w:"“I think beginners”."},{a:["Tuesday","Tuesdays"],w:"Beginners = Tuesdays."},{a:["45","forty-five","forty five"],w:"“forty-five minutes”."},{a:["36","thirty-six","thirty six"],w:"“thirty-six pounds”."},{a:["cap"],w:"“bring a swimming cap”."},{a:["Mill"],w:"“Mill Road”."}]},
+{p:3,title:"Why did you choose your holiday?",audio:[].concat(sp(1,`Honestly, I would never have gone if my brother hadn't kept telling me how wonderful it was. He gave me a list of places to visit, so I just followed it.`),sp(2,`We went in November, when the beaches were completely empty. No queues, no noise, just sand and sea. It was exactly what we wanted.`),sp(3,`It was our twenty-fifth wedding anniversary, so we decided to do something special and booked a week in Venice.`),sp(4,`I spent a week at a cooking school in Italy. Now I can make fresh pasta by myself, which I could never do before.`),sp(5,`I'm not really a city person. I spent ten days walking in the mountains, sleeping in a tent and watching the wildlife.`),sp(6,`The company sent me to a conference in Dubai. I tried to see the city in the evenings, but I was too tired most days.`)),
+bank:["wanted to meet new people","needed to save money","likes being close to nature","followed a relative’s advice","wanted to learn a new skill","travelled because of work","was celebrating a special occasion","wanted to avoid crowds"],
+q:[{t:"Speaker 1",a:3,w:"“my brother kept telling me”."},{t:"Speaker 2",a:7,w:"“beaches completely empty, no queues”."},{t:"Speaker 3",a:6,w:"“wedding anniversary”."},{t:"Speaker 4",a:4,w:"“Now I can make fresh pasta”."},{t:"Speaker 5",a:2,w:"mountains, tent, wildlife."},{t:"Speaker 6",a:5,w:"“The company sent me”."}]},
+{p:4,title:"Interview with a young beekeeper",audio:D(`A: Today I'm talking to Karim Aliyev, who started a honey business at the age of seventeen. Karim, how did it begin?
+B: My grandfather kept bees in a village near Fergana. I helped him every summer, and when he became ill, I took over the hives. At first I only wanted to save the bees, not make money.
+A: So when did it become a business?
+B: A neighbour tasted the honey and asked to buy ten jars. After that, others came. By the end of the year I had sold over four hundred jars, so I opened an online shop.
+A: What was the hardest part?
+B: Definitely the paperwork. I had to get permission to sell food, and nobody explained the rules. I spent three months waiting for a certificate. The bees were easy by comparison.
+A: And do your friends understand what you do?
+B: Some think it's strange, but the ones studying business now come to me for advice, which is funny.
+A: What are your plans?
+B: I'd like to teach other young people how to keep bees. Next spring I'm starting a small course on weekends. I'm not planning to make the farm bigger, because quality matters more to me than quantity.`),
+q:[{t:"How did Karim first become involved with bees?",o:["He read a book.","He won a competition.","He studied them at school.","He helped his grandfather."],a:3,w:"“I helped him every summer”."},{t:"Why did he start selling honey?",o:["He needed money for university.","His grandfather asked him.","He saw an advert.","A neighbour asked to buy some."],a:3,w:"“A neighbour… asked to buy ten jars”."},{t:"What had happened by the end of the first year?",o:["He had sold more than 400 jars.","He had closed the shop.","He had hired workers.","He had moved to the city."],a:0,w:"“over four hundred jars”."},{t:"What did Karim find most difficult?",o:["Looking after the bees","Finding customers","Dealing with official paperwork","Learning to use the internet"],a:2,w:"“Definitely the paperwork”."},{t:"How do his friends feel about his work?",o:["They all want to join him.","They think it is too risky.","Some find it strange, but others ask his advice.","They do not know about it."],a:2,w:"“Some think it's strange… come to me for advice”."},{t:"What does Karim plan to do next?",o:["Make his farm bigger","Run weekend courses about bees","Open a shop abroad","Stop selling honey"],a:1,w:"“a small course on weekends”."}]},
+{p:5,title:"The library’s new hours",audio:D(`A: Did you hear the library is changing its opening hours?
+B: Yes. From next month it will open at eight instead of nine, but it will close at six instead of ten.
+A: That's annoying. I usually study until late.
+B: Me too. They said it's to save electricity. Still, the study rooms on the second floor will stay open until midnight for students who book in advance.
+A: Do you need to pay for the booking?
+B: No, it's free, but you can book only two hours at a time.
+A: And what about the café?
+B: It's being repaired, so it will be shut until January.`),
+q:[{t:"The library will open earlier than before.",o:TFN,a:0,w:"8 dan avval 9 edi."},{t:"The library will close later than before.",o:TFN,a:1,w:"6, avval 10."},{t:"The library will employ fewer staff.",o:TFN,a:2,w:"Xodimlar haqida aytilmagan."},{t:"The second-floor study rooms will be open until midnight.",o:TFN,a:0,w:"“until midnight”."},{t:"The café will reopen next week.",o:TFN,a:1,w:"“shut until January”."}]},
+{p:6,title:"A short history of the bicycle",audio:D(`A: Good afternoon, everyone. Today I'd like to talk about the bicycle. The earliest version, built in 1817 by a German baron, had no pedals. Riders pushed it along with their feet, so it was called the running machine. It was made of wood and was very heavy. Pedals were added about forty years later by a French blacksmith. Bicycles became popular, although they were still uncomfortable. People called them boneshakers because of their iron wheels. In the 1880s the invention of the chain made the modern bicycle possible, and rubber tyres filled with air made the ride much smoother. By the end of the century, bicycles were cheap enough for ordinary workers. Many historians believe they also helped women gain independence, because they could travel alone for the first time. Today there are over one billion bicycles in the world. Some experts argue that cycling will be the main way of getting around cities by 2050, mainly because of rising traffic and pollution.`),
+notes:"The first bicycle (1817) had no [[1]]\nIt was made of [[2]]\nEarly bicycles were nicknamed [[3]]\nAir-filled rubber [[4]] made the ride smoother",
+q:[{a:["pedals","pedal"],w:"“had no pedals”."},{a:["wood"],w:"“made of wood”."},{a:["boneshakers","boneshaker"],w:"“called them boneshakers”."},{a:["tyres","tyre","tires","tire"],w:"“rubber tyres”."},{t:"Why did bicycles become popular with ordinary workers?",o:["They became cheap enough to buy.","The government gave them away.","They became lighter than cars."],a:0,w:"“cheap enough for ordinary workers”."},{t:"What do some experts predict?",o:["Cycling will disappear.","Cycling will be the main way to get around cities by 2050.","Cars will be banned in all cities."],a:1,w:"“main way of getting around cities by 2050”."}]}]},
+{id:"t2",name:"Test 2",parts:[
+{p:1,title:"Short conversations",q:[
+sh(`A: Can I return this jacket? It's the wrong size.
+B: Do you have the receipt?
+A: I do, but it's two weeks old.
+B: That's fine. We accept returns within thirty days.`,"What does the woman say about returns?",["Only exchanges are possible.","A receipt is not needed.","They are accepted within thirty days."],2,"“within thirty days”."),
+sh(`A: I can't come to the gym today. My knee still hurts.
+B: Did you see a doctor?
+A: Yes. He said I should rest for a week and then start swimming.`,"What did the doctor advise?",["Rest for a week, then swim","Stop all sport","Go to the gym more often"],0,"“rest for a week and then start swimming”."),
+{audio:D(`A: Hi Nina, it's Tom. The meeting has been moved from Monday to Wednesday at ten, and it will be in room fourteen instead of the main office.`),t:"What has changed about the meeting?",o:["Only the time","The day and the place","Only the room"],a:1,w:"Kun va xona o‘zgargan."},
+sh(`A: How was your exam?
+B: The listening was easy, but the writing was really difficult. I ran out of time.`,"What was the man’s problem?",["He didn’t have enough time to finish the writing.","He didn’t understand the listening.","He arrived late."],0,"“I ran out of time”."),
+sh(`A: Shall we eat at the new Turkish restaurant?
+B: I'd love to, but it's closed on Mondays. How about the Italian place?
+A: Fine, but I'd prefer somewhere quieter.
+B: Then let's just cook at my place.`,"What do they decide to do?",["Eat at the Turkish restaurant","Cook at the woman’s home","Eat at the Italian restaurant"],1,"“let's just cook at my place”."),
+{audio:D(`A: Welcome to the City Museum. Please note that photography is allowed in all halls except the Ancient Egypt gallery, and large bags must be left at the entrance. Guided tours begin every hour.`),t:"What is not allowed in the Ancient Egypt gallery?",o:["Guided tours","Large bags","Photography"],a:2,w:"“except the Ancient Egypt gallery”."}]},
+{p:2,title:"Booking a campsite",audio:D(`A: Green Valley Campsite, good morning.
+B: Hello. I'd like to book a place for the first weekend of August.
+A: How many people are in your group?
+B: There will be five of us, and we'll have two tents.
+A: Right. It's twelve pounds per person per night, and electricity is an extra four pounds.
+B: I don't think we need electricity. What about showers?
+A: Showers are included. You'll arrive on Friday?
+B: Yes, around six in the evening, and we'll leave on Sunday morning.
+A: Fine. One more thing: the nearest shop is two kilometres away, so bring some food with you.`),
+notes:"Group size: [[1]] people\nNumber of tents: [[2]]\nPrice per person per night: £[[3]]\nArrival day: [[4]]\nLeaving on Sunday [[5]]\nThe nearest [[6]] is 2 km away",
+q:[{a:["5","five"],w:"“five of us”."},{a:["2","two"],w:"“two tents”."},{a:["12","twelve"],w:"“twelve pounds”."},{a:["Friday"],w:"“arrive on Friday”."},{a:["morning"],w:"“Sunday morning”."},{a:["shop"],w:"“nearest shop”."}]},
+{p:3,title:"Why are you learning a language?",audio:[].concat(sp(1,`My husband's family speaks only Spanish, and I felt shy at dinners because I couldn't follow the conversation. Now I can chat with his parents.`),sp(2,`There's no particular reason. I just enjoy it. A few minutes of vocabulary on my phone every evening helps me to relax.`),sp(3,`My company is opening an office in Berlin, and my manager said all new team leaders must reach intermediate German within a year.`),sp(4,`I'm moving to Canada in March, so I'm taking French lessons twice a week. I want to feel comfortable when I arrive.`),sp(5,`I work in a clothes shop in a tourist area. Many customers speak Italian, so I learn phrases to give them better service.`),sp(6,`I have my university entrance test in June, and a good result in English is worth a lot of points.`)),
+bank:["to prepare for living abroad","to talk with relatives","because a job requires it","just for pleasure","because of a TV series","to travel more easily","to pass an exam","to help customers"],
+q:[{t:"Speaker 1",a:1,w:"“his parents”."},{t:"Speaker 2",a:3,w:"“I just enjoy it”."},{t:"Speaker 3",a:2,w:"“my manager said… must reach”."},{t:"Speaker 4",a:0,w:"“moving to Canada”."},{t:"Speaker 5",a:7,w:"“better service”."},{t:"Speaker 6",a:6,w:"“entrance test”."}]},
+{p:4,title:"Interview with a marathon runner",audio:D(`A: My guest today is Dilnoza, who ran her first marathon last month. Dilnoza, why did you start running?
+B: Two years ago my doctor told me I needed more exercise because I worked long night shifts and sat down most of the time. I hated gyms, so I tried running in the park near my hospital.
+A: Was it easy?
+B: Not at all. I couldn't run for even three minutes. But I joined a local club, and the other members were so encouraging that I kept going.
+A: How often do you train?
+B: Four times a week. On Sundays I do a long run of about twenty kilometres. I find that the hardest part isn't the distance but getting up early on cold mornings.
+A: What was the marathon like?
+B: Wonderful and terrible! At thirty kilometres I wanted to stop, but I saw my sister holding a sign, and that gave me strength. I finished in just under five hours.
+A: Will you run another?
+B: Definitely. Next time I'd like to run in a different country, probably in Istanbul, since I've never been there.`),
+q:[{t:"Why did Dilnoza begin running?",o:["A doctor advised her to exercise.","Her friends asked her to.","She wanted to lose weight.","She was training for a race."],a:0,w:"“my doctor told me”."},{t:"What helped her to continue?",o:["Prizes from competitions","A new pair of shoes","The support of club members","Music while running"],a:2,w:"“members were so encouraging”."},{t:"What does she find hardest?",o:["The long distance","Running alone","Training four times a week","Getting up early on cold mornings"],a:3,w:"“hardest part isn't the distance but getting up early”."},{t:"What gave her strength during the marathon?",o:["Hearing the crowd","Drinking water","Thinking about the prize","Seeing her sister with a sign"],a:3,w:"“saw my sister holding a sign”."},{t:"How long did she take to finish?",o:["Under four hours","About five and a half hours","Just under five hours","Over six hours"],a:2,w:"“just under five hours”."},{t:"Where would she like to run next?",o:["In her home town","In Istanbul","In Berlin","In Tashkent"],a:1,w:"“probably in Istanbul”."}]},
+{p:5,title:"The school trip",audio:D(`A: Mr Karimov says our class trip to the science park has been moved.
+B: I thought it was on the fifth.
+A: It was, but he changed it because the park is closed on Sundays.
+B: How are we getting there?
+A: By coach. It leaves from the school at eight sharp, and the journey takes about ninety minutes.
+B: Do we need to bring lunch?
+A: Yes, but the park sells drinks. And we must wear comfortable shoes because there's a long walk through the gardens.
+B: Is it expensive?
+A: The ticket is paid by the school, but we have to pay for the coach, which is five dollars each.`),
+q:[{t:"The date of the trip has been changed.",o:TFN,a:0,w:"“has been moved”."},{t:"The coach leaves at nine o’clock.",o:TFN,a:1,w:"“at eight sharp”."},{t:"Two teachers will travel with the students.",o:TFN,a:2,w:"O‘qituvchilar soni aytilmagan."},{t:"Students must bring their own lunch.",o:TFN,a:0,w:"“Yes (bring lunch)”."},{t:"The school pays for the coach.",o:TFN,a:1,w:"“we have to pay for the coach”."}]},
+{p:6,title:"A short history of coffee",audio:D(`A: Today I'd like to say a few words about coffee. According to a popular legend, coffee was discovered in Ethiopia around the ninth century by a goat herder named Kaldi, who noticed that his goats became very lively after eating red berries. Later, coffee spread to Arabia, where it was first grown commercially in the fifteenth century in Yemen. By the sixteenth century, coffee houses had appeared in Istanbul. People gathered there to talk and play chess, so they were sometimes called schools of the wise. Coffee reached Europe in the seventeenth century, and at first some people were afraid of it. One Pope was asked to ban it, but after tasting it, he allowed it. Today, Brazil produces about a third of the world's coffee, which makes it the biggest producer. Scientists say that moderate amounts, up to about four cups a day, are safe for most adults.`),
+notes:"Coffee was discovered in [[1]]\nGoats became lively after eating red [[2]]\nFirst grown commercially in [[3]]\nCoffee houses were called schools of the [[4]]",
+q:[{a:["Ethiopia"],w:"“discovered in Ethiopia”."},{a:["berries","berry"],w:"“red berries”."},{a:["Yemen"],w:"“in Yemen”."},{a:["wise"],w:"“schools of the wise”."},{t:"What did the Pope do after tasting coffee?",o:["He banned it.","He allowed it.","He ignored it."],a:1,w:"“he allowed it”."},{t:"Which country is the biggest producer of coffee?",o:["Ethiopia","Yemen","Brazil"],a:2,w:"“Brazil… the biggest producer”."}]}]}];
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtDate=t=>new Date(t).toLocaleDateString("ru-RU");
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const LS="pinkListener.v1",KEY="bonuWriting.v1.gkey",MODEL="bonuWriting.v1.model",L="ABCDEFGH";
+const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
+let S={current:0,target:65,exam:"",attempts:[],session:null,vA:"",vB:"",rate:0.95,once:true};
+try{S={...S,...JSON.parse(lsGet(LS)||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let gKey=lsGet(KEY),gModel=lsGet(MODEL)||"gemini-4-hydrogen";
+const START=[0,6,12,18,24,29],MINS={1:7,2:7,3:7,4:9,5:7,6:8};
+const PINFO={1:["Short conversations","Qisqa suhbat yoki e’lonni eshiting va to‘g‘ri variantni tanlang. Har savolning o‘z audiosi bor."],2:["Form completion","Formani to‘ldiring: har bo‘shliqqa bitta so‘z yoki son yozing."],3:["Matching","6 ta gapiruvchi. Har biriga mos gapni tanlang. Ikkita gap ortiqcha."],4:["Interview: multiple choice","Intervyuni eshiting va savollarga javob bering."],5:["True / False / Not Given","Gap suhbatga mosmi? True, False yoki Not Given (aytilmagan)."],6:["Lecture: notes + choice","Konspektni to‘ldiring (bitta so‘z), keyin 2 ta savolga javob bering."]};
+const levelOf=c=>c>=28?"C1":c>=18?"B2":c>=10?"B1":"B1 dan past";
+const toast=m=>{const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,3000)};
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+const isGap=q=>Array.isArray(q.a);
+const right=(q,v)=>isGap(q)?q.a.map(norm).includes(norm(v)):v!==undefined&&v!==""&&+v===q.a;
+const partOf=(s,n)=>s.test.parts.find(p=>p.p===n);
+const ansText=(P,q)=>isGap(q)?q.a.join(" / "):P.bank?L[q.a]+". "+P.bank[q.a]:q.o[q.a];
+const trText=segs=>segs.map(x=>(x.v==="N"?"":x.v==="A"?"A: ":"B: ")+x.t).join("\n");
+
+/* ---------- ovoz ---------- */
+const hasTTS=!!window.speechSynthesis;
+const voices=()=>hasTTS?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[];
+function pick(role){const vs=voices(),name=role==="A"?S.vA:S.vB;let v=vs.find(x=>x.name===name);if(v)return v;
+ const re=role==="A"?/female|zira|samantha|aria|jenny|libby|sonia|hazel|susan/i:/(^|[^a-z])male|david|daniel|guy|ryan|alex|george|mark|thomas/i;
+ v=vs.find(x=>re.test(x.name)&&(role==="A"||!/female/i.test(x.name)));return v||vs[role==="A"?0:Math.min(1,vs.length-1)]||null}
+let tok=0,playing=null;
+function paintPlay(){const s=S.session;$$("[data-act=play]").forEach(b=>{const id=b.dataset.id,lim=s&&!s.done&&S.once,used=lim&&(s.plays[id]||0)>=1;b.textContent=playing===id?"■ To‘xtatish":used?"Tinglangan":"▶ Tinglash";b.disabled=!!used&&playing!==id;b.classList.toggle("on",playing===id)})}
+function stopAudio(){tok++;try{hasTTS&&speechSynthesis.cancel()}catch(e){}playing=null;paintPlay()}
+function say(segs,id,done){if(!hasTTS)return toast("Bu brauzerda ovoz yo‘q. Chrome yoki Edge ishlating.");stopAudio();const my=tok;playing=id;paintPlay();
+ const ch=[];segs.forEach(s=>{const parts=String(s.t).match(/[^.!?]+[.!?]*/g)||[s.t];parts.forEach((c,k)=>ch.push({v:s.v,t:c.trim(),end:k===parts.length-1}))});
+ let i=0;const next=()=>{if(my!==tok)return;if(i>=ch.length){playing=null;paintPlay();done&&done();return}const c=ch[i++];if(!c.t)return next();
+  const u=new SpeechSynthesisUtterance(c.t),vo=pick(c.v==="B"?"B":"A");try{if(vo){u.voice=vo;u.lang=vo.lang}else u.lang="en-GB"}catch(e){u.lang="en-GB"}
+  u.rate=S.rate;u.pitch=c.v==="N"?1:(pick("A")===pick("B")?(c.v==="B"?0.75:1.15):1);
+  const go=()=>{if(my===tok)setTimeout(next,c.end?700:120)};u.onend=go;u.onerror=go;speechSynthesis.speak(u)};next()}
+if(hasTTS)speechSynthesis.onvoiceschanged=()=>{if(view==="home"||(view==="practice"&&!S.session))render()};
+function clip(id){const [n,i]=id.split("-").map(Number),P=partOf(S.session,n);return i===undefined||isNaN(i)?P.audio:P.q[i].audio}
+const playBtn=id=>`<button class="btn play" data-act="play" data-id="${id}">▶ Tinglash</button>`;
+
+/* ---------- AI (ixtiyoriy) ---------- */
+const ERR={no_key:"Avval Bosh sahifada API kalitni kiriting.",bad_key:"API kalit ishlamadi.",bad_model:"Model topilmadi.",rate_limited:"Bepul limit tugagan bo‘lishi mumkin. Birozdan keyin urining.",invalid:"AI javob bermadi. Qayta urining.",net:"Ulanishda xatolik."};
+async function ai(text){if(!gKey)throw{code:"no_key"};let r,d;
+ try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(gModel)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":gKey},body:JSON.stringify({contents:[{role:"user",parts:[{text}]}],generationConfig:{thinkingConfig:{thinkingLevel:"low"}}})});d=await r.json()}catch(e){throw{code:"net"}}
+ if(!r.ok)throw{code:r.status===429?"rate_limited":r.status===404?"bad_model":(r.status===401||r.status===403)?"bad_key":"net"};
+ const out=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("").trim();if(!out)throw{code:"invalid"};return out}
+const errText=e=>ERR[e&&e.code]||ERR.net;
+
+/* ---------- sessiya ---------- */
+function startSession(testId,parts){stopAudio();const test=structuredClone(TESTS.find(t=>t.id===testId)),full=parts.length===6;
+ S.session={testId,test,parts,i:0,ans:{},plays:{},done:false,run:true,full,spent:0,total:(full?45:parts.reduce((n,p)=>n+MINS[p],0))*60};save();go("practice")}
+setInterval(()=>{const s=S.session;if(!s||s.done||!s.run||view!=="practice"||document.hidden)return;s.spent++;if(s.spent%5===0)save();paintClock();if(s.full&&s.spent>=s.total){finish()}},1000);
+function paintClock(){const s=S.session,el=$("#clock");if(!el||!s)return;const left=s.total-s.spent;el.textContent=(left<0?"+":"")+mmss(Math.abs(left));el.classList.toggle("over",left<0);el.classList.toggle("low",left>=0&&left<=300)}
+function finish(){const s=S.session;if(!s||s.done)return;stopAudio();s.done=true;const byPart={};let score=0,total=0;
+ s.parts.forEach(n=>{const P=partOf(s,n);let c=0;P.q.forEach((q,i)=>{if(right(q,s.ans[n+"-"+i]))c++});byPart[n]=[c,P.q.length];score+=c;total+=P.q.length});
+ const a={id:Date.now(),ts:Date.now(),name:s.test.name,full:s.full,parts:s.parts,score,total,byPart,spent:s.spent,review:structuredClone({test:s.test,parts:s.parts,ans:s.ans})};
+ S.attempts.unshift(a);S.attempts.slice(12).forEach(x=>delete x.review);S.attempts=S.attempts.slice(0,100);s.i=0;save();render();scrollTo(0,0)}
+
+/* ---------- ko‘rinishlar ---------- */
+const gapHTML=(text,n,s,P)=>esc(text).replace(/\[\[(\d)\]\]/g,(m,k)=>{const i=k-1,id=n+"-"+i,q=P.q[i];if(!q)return m;const v=s.ans[id]||"",cls=s.done?(right(q,v)?"ok":"no"):"";return `<span class="gapw"><b>${START[n-1]+i+1}</b><input class="gap ${cls}" data-q="${id}" value="${esc(v)}" ${s.done?"disabled":""} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${START[n-1]+i+1}-bo‘shliq"></span>`}).replace(/\n/g,"<br>");
+function qHTML(P,n,i,s){const q=P.q[i],id=n+"-"+i,v=s.ans[id],num=START[n-1]+i+1,ok=s.done&&right(q,v);let body="";
+ const fb=s.done?`<div class="fb ${ok?"ok":"no"}"><b>${ok?"To‘g‘ri":"Noto‘g‘ri"}.</b> ${ok?"":"Javob: "+esc(ansText(P,q))+". "}${esc(q.w||"")}${ok?"":`<br><button class="mini" data-act="explain" data-id="${id}">AI batafsil tushuntirsin</button><div class="ex" id="ex${id}"></div>`}</div>`:"";
+ if(isGap(q))return s.done?`<div class="qq"><span class="qn">${num}</span>${fb}</div>`:"";
+ if(P.bank)body=`<p><b>${esc(q.t)}</b></p><select data-q="${id}" ${s.done?"disabled":""} aria-label="${num}-savol javobi"><option value="">Tanlang…</option>${P.bank.map((b,j)=>`<option value="${j}" ${v!==undefined&&v!==""&&+v===j?"selected":""}>${L[j]}. ${esc(b)}</option>`).join("")}</select>`;
+ else body=`${q.audio?playBtn(id):""}<p><b>${esc(q.t)}</b></p>${q.o.map((o,j)=>`<label class="opt ${s.done?(j===q.a?"ok":v!==undefined&&v!==""&&+v===j?"no":""):""}"><input type="radio" name="q${id}" data-q="${id}" value="${j}" ${v!==undefined&&v!==""&&+v===j?"checked":""} ${s.done?"disabled":""}> ${q.o.length===4?L[j]+". ":""}${esc(o)}</label>`).join("")}`;
+ return `<div class="qq"><span class="qn">${num}</span><div>${body}${fb}</div></div>`}
+function transcript(P){const segs=P.audio||P.q.flatMap(q=>q.audio.concat([{v:"N",t:"—"}]));return `<details class="card"><summary>Audio matni (transcript)</summary><div class="paper">${esc(trText(segs))}</div></details>`}
+function voiceCard(){const vs=voices(),a=pick("A"),b=pick("B");const opts=cur=>vs.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?"selected":""}>${esc(v.name)}</option>`).join("");
+ return `<section class="card"><h2>Ovoz sozlamalari</h2>${!hasTTS?`<p class="notice">Bu brauzerda ovoz yo‘q. Chrome yoki Edge’da oching.</p>`:vs.length?`<div class="two"><label class="f">1-ovoz (A)<select id="vA" data-s="vA">${opts(a)}</select></label><label class="f">2-ovoz (B)<select id="vB" data-s="vB">${opts(b)}</select></label></div><label class="f">Tezlik: <span id="rv">${S.rate.toFixed(2)}</span><input type="range" id="rate" data-s="rate" min="0.7" max="1.2" step="0.05" value="${S.rate}"></label><label><input type="checkbox" id="once" data-s="once" ${S.once?"checked":""}> Imtihon rejimi: har audio faqat 1 marta eshittiriladi</label><div class="row"><button class="btn ghost" data-act="tryvoice">Ovozni sinash</button></div><p class="muted">Ovozni brauzer o‘zi o‘qiydi. Edge’dagi “Natural” ovozlar eng tabiiy.</p>`:`<p class="muted">Ovozlar yuklanmoqda… Chrome yoki Edge ishlating.</p>`}</section>`}
+
+function v_practice(){const s=S.session;
+ if(!s)return `<h1>Mashq tanlang</h1>${voiceCard()}${TESTS.map(t=>`<section class="card"><div class="row"><h2 class="grow">${esc(t.name)}</h2><button class="btn" data-act="start" data-t="${t.id}" data-p="123456">To‘liq mock (45 daqiqa)</button></div><div class="parts">${t.parts.map(P=>`<button class="item" data-act="start" data-t="${t.id}" data-p="${P.p}"><b>Part ${P.p}: ${PINFO[P.p][0]}</b><small>${esc(P.title)} · ${P.q.length} savol · ${MINS[P.p]} daqiqa</small></button>`).join("")}</div></section>`).join("")}`;
+ const n=s.parts[s.i],P=partOf(s,n),a=s.done?S.attempts[0]:null;
+ const cnt=m=>{const X=partOf(s,m);return X.q.filter((q,j)=>String(s.ans[m+"-"+j]??"").trim()!=="").length+"/"+X.q.length};
+ const bank=P.bank?`<ol class="bank">${P.bank.map((b,j)=>`<li><b>${L[j]}</b> ${esc(b)}</li>`).join("")}</ol>`:"";
+ const notes=P.notes?`<div class="paper"><b>${esc(P.title)}</b><br>${gapHTML(P.notes,n,s,P)}</div>`:"";
+ return `${a?`<section class="card result"><div class="row"><span class="big">${a.score}/${a.total}</span><div class="grow">${a.full?`<span class="pill ${a.score>=28?"good":"warn"}">${levelOf(a.score)} (taxminiy)</span><p>${a.score>=28?"C1 oralig‘idasiz.":"C1 uchun taxminan yana "+(28-a.score)+" ta to‘g‘ri javob kerak."}</p>`:`<p>${Math.round(100*a.score/a.total)}% to‘g‘ri</p>`}<p class="muted">Vaqt: ${mmss(a.spent)}</p></div><button class="btn" data-act="close">Boshqa mashq</button></div></section>`:""}
+ <div class="bartop card"><span id="clock" class="clock"></span>${s.done?"":`<button class="mini" data-act="pause">${s.run?"Pauza":"Davom"}</button>`}<span class="grow"></span>${s.parts.length>1?s.parts.map((m,i)=>`<button class="ttab ${i===s.i?"on":""}" data-act="part" data-i="${i}">P${m}<small>${cnt(m)}</small></button>`).join(""):""}${s.done?"":`<button class="btn" data-act="finish">${S.confirm?"Rostdan yakunlaymi?":"Yakunlash"}</button><button class="mini" data-act="quit">${S.quit?"Ha, bekor qilinsin":"Bekor qilish"}</button>`}</div>
+ <p class="tip"><b>Part ${n}: ${PINFO[n][0]}.</b> ${PINFO[n][1]}</p>
+ ${!s.run&&!s.done?`<section class="card"><h2>Pauza</h2><button class="btn" data-act="pause">Davom etish</button></section>`:`
+ ${P.audio?`<section class="card"><div class="row">${playBtn(String(n))}<span class="muted">${s.done?"Qayta eshitish mumkin":S.once?"Imtihon rejimi: audio 1 marta":"Mashq rejimi: cheksiz"}</span></div></section>`:`<p class="muted">${s.done?"Har savolni qayta eshitishingiz mumkin.":S.once?"Imtihon rejimi: har audio 1 marta.":"Mashq rejimi: cheksiz."}</p>`}
+ ${bank?`<section class="card">${bank}</section>`:""}${notes}
+ ${(h=>h.replace(/<[^>]*>/g,"").trim()||h.includes("<input")?`<section class="card">${h}</section>`:"")(P.q.map((q,i)=>qHTML(P,n,i,s)).join(""))}
+ ${s.done?transcript(P):""}`}
+ ${s.parts.length>1?`<div class="row center">${s.i>0?`<button class="btn ghost" data-act="part" data-i="${s.i-1}">← Oldingi qism</button>`:""}${s.i<s.parts.length-1?`<button class="btn" data-act="part" data-i="${s.i+1}">Keyingi qism →</button>`:""}</div>`:""}`}
+
+function ruler(v){const pos=x=>(Math.max(30,Math.min(75,x))-30)/45*100;return `<div class="ruler"><div class="bands"><span class="b1" style="left:${pos(38)}%;width:${pos(51)-pos(38)}%">B1</span><span class="b2" style="left:${pos(51)}%;width:${pos(65)-pos(51)}%">B2</span><span class="c1" style="left:${pos(65)}%;width:${100-pos(65)}%">C1</span></div>${v?`<i class="pin" style="left:${pos(v)}%"><b>${v}</b></i>`:""}<div class="ticks">${[38,51,65,75].map(x=>`<span style="left:${pos(x)}%">${x}</span>`).join("")}</div></div>`}
+function partStats(){const t={};S.attempts.forEach(a=>Object.entries(a.byPart).forEach(([p,[c,n]])=>{t[p]=t[p]||[0,0];t[p][0]+=c;t[p][1]+=n}));return t}
+const bars=()=>{const t=partStats();return `<div class="crit">${[1,2,3,4,5,6].map(p=>{const x=t[p],v=x?Math.round(100*x[0]/x[1]):0;return `<div><span>Part ${p}</span><div class="bar"><i style="width:${v}%"></i><b></b></div><em>${x?v+"%":"–"}</em></div>`}).join("")}</div><p class="muted">Yashil chiziq: 80% (C1 uchun mo‘ljal).</p>`};
+function v_home(){const best=Math.max(-1,...S.attempts.filter(a=>a.full).map(a=>a.score));const d=S.exam?Math.round((new Date(S.exam+"T00:00")-new Date(today()+"T00:00"))/864e5):null;
+ const t=partStats(),weak=Object.keys(t).sort((a,b)=>t[a][0]/t[a][1]-t[b][0]/t[b][1])[0];
+ const key=`<section class="card"><h2>AI ulanishi (ixtiyoriy)</h2><p>${gKey?"Kalit saqlangan. “AI tushuntirsin” tugmasi ishlaydi.":"Testlar kalitsiz ishlaydi. Xato javoblarni AI tushuntirishi uchun o‘z API kalitingizni kiriting."}</p><label class="f">API kalit<input type="password" id="gkey" autocomplete="off" placeholder="${gKey?"•••••••• (saqlangan)":"Kalitni shu yerga qo‘ying"}"></label><label class="f">Model<input id="gmodel" value="${esc(gModel)}"></label><div class="row"><button class="btn" data-act="saveKey">Saqlash</button>${gKey?`<button class="btn ghost" data-act="delKey">Kalitni o‘chirish</button>`:""}</div></section>`;
+ return `<section class="card"><h1>${S.current?`Listening: ${S.current} dan ${S.target} ga`:"Listening: C1 sari"}</h1><p>C1 chizig‘i 65 ball, bu taxminan 35 tadan kamida 28 ta to‘g‘ri javob.</p>${ruler(S.current)}<div class="row">${S.session&&!S.session.done?`<button class="btn" data-act="nav" data-v="practice">Davom ettirish</button>`:`<button class="btn" data-act="start" data-t="t1" data-p="123456">To‘liq mock boshlash</button><button class="btn ghost" data-act="nav" data-v="practice">Qism bo‘yicha mashq</button>`}</div></section>
+ <div class="tiles"><div class="card"><small>Ishlangan mashqlar</small><b>${S.attempts.length}</b></div><div class="card"><small>Eng yaxshi mock</small><b>${best<0?"–":best+"/35"}</b></div><div class="card"><small>Eng zaif qism</small><b>${weak?"P"+weak:"–"}</b></div><div class="card"><small>Imtihongacha</small><b>${d===null||d<0?"–":d+" kun"}</b></div></div>
+ ${voiceCard()}<div class="two"><section class="card"><h2>Qismlar bo‘yicha natija</h2>${bars()}</section><section class="card"><h2>Imtihon va maqsad</h2><label class="f">Imtihon sanasi<input type="date" id="exam" data-s="exam" value="${esc(S.exam)}"></label><label class="f">Hozirgi listening balim<input type="number" id="cur" data-s="current" min="0" max="75" value="${S.current||""}" placeholder="Masalan: 55"></label><label class="f">Maqsad<input type="number" id="tar" data-s="target" min="38" max="75" value="${S.target}"></label></section></div>${key}`}
+const TIPS=[["Oldindan o‘qing","Audio boshlanishidan oldin savol va variantlarni o‘qib, kalit so‘zlarni belgilang."],["Sinonimlarga e’tibor","Audioda variantdagi so‘z emas, uning sinonimi aytiladi."],["Birinchi javobda to‘xtamang","“Actually…”, “but…”, “however…” dan keyin ko‘pincha asl javob keladi."],["Raqamlar","13/30, 14/40 farqiga e’tibor bering. Raqamni yozib oling."],["Gap uchun","Bitta so‘z/son, imlosi to‘g‘ri bo‘lsin. Ko‘plik (-s) ham muhim."],["Bo‘sh qoldirmang","Javobni topolmasangiz, taxmin qiling va keyingisiga o‘ting. Orqada qolmang."]];
+const v_guide=()=>`<h1>Strategiyalar</h1><section class="card"><h2>Qismlar</h2><div class="scroll"><table><tr><th>Qism</th><th>Savollar</th><th>Turi</th><th>Vaqt</th></tr>${[1,2,3,4,5,6].map(n=>`<tr><td>Part ${n}</td><td>${START[n-1]+1}–${START[n-1]+[6,6,6,6,5,6][n-1]}</td><td>${PINFO[n][0]}</td><td>${MINS[n]} daqiqa</td></tr>`).join("")}</table></div><p class="muted">Bu mashq tuzilmasi va vaqt taqsimoti mening tavsiyam, rasmiy imtihon bo‘limlari bilan farq qilishi mumkin. Umumiy: 35 savol, 45 daqiqa.</p></section>${TIPS.map(([a,b])=>`<section class="card"><h2>${a}</h2><p>${b}</p></section>`).join("")}`;
+const v_results=()=>`<h1>Natijalar</h1><section class="card"><h2>Qismlar bo‘yicha</h2>${bars()}</section><section class="card"><h2>Tarix</h2>${S.attempts.length?`<ul class="list">${S.attempts.map(a=>`<li><button class="item" data-act="review" data-id="${a.id}" ${a.review?"":"disabled"}><b>${esc(a.name)} · ${a.full?"to‘liq mock":"Part "+a.parts.join(", ")}</b><small>${fmtDate(a.ts)} · ${mmss(a.spent)}${a.review?" · ko‘rib chiqish":""}</small></button><span class="pill ${a.score/a.total>=.8?"good":"warn"}">${a.score}/${a.total}${a.full?" · "+levelOf(a.score):""}</span></li>`).join("")}</ul>`:"<p>Hali natija yo‘q.</p>"}</section>`;
+/* ---------- qo‘shiq rejimi ---------- */
+const STOPW=new Set("this that with from have your what when they them then than will would could should there their about which were been into just like some more very only over also".split(" "));
+const tokParts=w=>{const m=w.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’-]*)([\s\S]*)$/);return [m[1],m[2],m[3]]};
+function parseLyrics(text,level){const raw=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!/^\[[^\]]*\]$/.test(x));const marked=raw.some(l=>/\{[^}]+\}/.test(l));
+ return raw.map(l=>{const toks=l.split(/\s+/),gaps=[];const clean=toks.map((w,i)=>{if(/\{[^}]+\}/.test(w)){gaps.push(i);return w.replace(/[{}]/g,"")}return w});
+  if(!marked){const c=clean.map((w,i)=>[w,i]).filter(([w])=>{const k=norm(w);return k.length>=4&&!STOPW.has(k)}).map(x=>x[1]);
+   if(c.length&&Math.random()<[0.34,0.5,1][level]){const k=level===2&&c.length>=4?2:1,pool=c.slice();for(let j=0;j<k&&pool.length;j++)gaps.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}}
+  return {t:clean.join(" "),gaps:gaps.sort((a,b)=>a-b),start:null}})}
+const DEMO={id:"demo",title:"Morning Light (demo)",artist:"Original matn, ovoz bilan o‘qiladi",tts:true,level:1,lines:parseLyrics(`The morning {light} is on my window
+I hear the {birds} begin to sing
+Another {day} is waiting for me
+And I am ready for anything
+I walk along the {river} slowly
+The cool wind touches {every} tree
+My heart is {calm} and my mind is clear
+This is the {place} I want to be
+So let the {music} carry me
+{Sunshine} on my face, I'm free`,1)};
+S.songs=S.songs||[];S.songStats=S.songStats||{};
+const SG={mode:"list",song:null,i:0,state:"idle",tries:0,res:{},paused:false,audio:null,url:"",timer:null,k:0,pt:null};
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("pinkListener",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbOp=(mode,fn)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction("a",mode),rq=fn(t.objectStore("a"));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)}));
+const idbPut=(k,b)=>idbOp("readwrite",s=>s.put(b,k)),idbGet=k=>idbOp("readonly",s=>s.get(k)),idbDel=k=>idbOp("readwrite",s=>s.delete(k));
+function sgLeave(){clearInterval(SG.timer);clearInterval(SG.pt);SG.timer=SG.pt=null;if(SG.audio){SG.audio.pause();SG.audio.onended=null}stopAudio();if(SG.url){URL.revokeObjectURL(SG.url);SG.url=""}SG.audio=null;SG.paused=false}
+async function loadAudio(song){sgLeave();let blob=null;try{blob=await idbGet(song.id)}catch(e){}if(!blob)return false;
+ SG.url=URL.createObjectURL(blob);const a=new Audio(SG.url);a.preload="auto";await new Promise(r=>{a.onloadedmetadata=r;a.onerror=r;setTimeout(r,4000)});a.onended=()=>sgTick();SG.audio=a;return true}
+const synced=s=>s.lines.every((l,i)=>l.start!=null&&(i===0||l.start>s.lines[i-1].start));
+function lyricHTML(){const {song,i:cur,state}=SG;return song.lines.map((ln,i)=>{const toks=ln.t.split(/\s+/),r=SG.res[i],ask=state==="ask"&&i===cur;
+ const html=toks.map((w,j)=>{if(!ln.gaps.includes(j))return esc(w);const [pre,core,post]=tokParts(w);
+  if(ask)return `${esc(pre)}<input class="gap" data-g="${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-satr, ${j+1}-so‘z">${esc(post)}`;
+  if(r)return `<span class="rw ${r.ok?"ok":"no"}">${esc(w)}</span>`;
+  return `${esc(pre)}<span class="blank">${"_".repeat(Math.max(3,Math.min(10,core.length)))}</span>${esc(post)}`}).join(" ");
+ return `<div class="ln ${i===cur&&state!=="idle"&&state!=="done"?"cur":""}">${html}</div>`}).join("")}
+function sgSummary(){const ls=SG.song.lines.map((l,i)=>[l,i]).filter(x=>x[0].gaps.length);const good=ls.filter(x=>SG.res[x[1]]&&SG.res[x[1]].ok).length;return {good,total:ls.length,pct:ls.length?Math.round(100*good/ls.length):100}}
+function paintSong(){const a=$("#songarea"),c=$("#sgctl");if(!a||!c)return;a.innerHTML=lyricHTML();const st=SG.state;
+ c.innerHTML=st==="idle"?`<button class="btn" data-act="sgStart">▶ Boshlash</button>`:
+ st==="play"?`<button class="btn" data-act="sgPause">${SG.paused?"▶ Davom etish":"Pauza"}</button><button class="mini" data-act="sgReplay">↻ Shu satr</button><span class="muted">So‘z tushgan satr tugaganda qo‘shiq to‘xtaydi.</span>`:
+ st==="ask"?`<button class="btn" data-act="sgCheck">Tekshirish (Enter)</button><button class="btn ghost" data-act="sgReplay">↻ Satrni qayta eshitish</button><button class="mini" data-act="sgHint">Birinchi harf</button>${SG.tries>=2?`<button class="mini" data-act="sgReveal">Ko‘rsat</button>`:""}<span id="sgmsg" class="muted">${SG.tries?"Xato bor. Qayta eshitib, yana urining.":"Eshitganingizni yozing."}</span>`:
+ (()=>{const r=sgSummary();return `<span class="big">${r.good}/${r.total}</span><span class="pill ${r.pct>=80?"good":"warn"}">${r.pct}% birinchi urinishda</span><button class="btn" data-act="sgStart">Qayta boshlash</button>`})();
+ if(st==="ask"){const f=a.querySelector("input.gap");f&&f.focus({preventScroll:false});}
+ const cur=a.querySelector(".ln.cur");cur&&cur.scrollIntoView({block:"center",behavior:"smooth"})}
+const hasGap=i=>SG.song.lines[i].gaps.length&&!SG.res[i];
+function sgTick(){const a=SG.audio,i=SG.i,n=SG.song.lines.length;if(!a||SG.state!=="play")return;const end=i+1<n?SG.song.lines[i+1].start:(a.duration||1e9);
+ if(a.currentTime>=end-0.05||a.ended){if(hasGap(i)){a.pause();clearInterval(SG.timer);sgAsk(i)}else if(i+1>=n){sgFinish()}else{SG.i=i+1;paintSong()}}}
+function sgPlayLine(i){SG.i=i;SG.state="play";SG.paused=false;
+ if(SG.song.tts){say([{v:"A",t:SG.song.lines[i].t}],"song",()=>{if(SG.state==="play"&&SG.i===i)sgAfter(i)})}
+ else{const a=SG.audio;a.currentTime=SG.song.lines[i].start;a.play().catch(()=>toast("Audio boshlanmadi. Tugmani yana bosing."));clearInterval(SG.timer);SG.timer=setInterval(sgTick,80)}
+ paintSong()}
+function sgAfter(i){if(hasGap(i))sgAsk(i);else if(i+1>=SG.song.lines.length)sgFinish();else sgPlayLine(i+1)}
+function sgAsk(i){SG.i=i;SG.state="ask";SG.tries=0;paintSong()}
+function sgResume(i,ok){SG.res[i]={ok};const n=SG.song.lines.length;SG.state="play";
+ if(i+1>=n)return sgFinish();
+ if(SG.song.tts)sgPlayLine(i+1);else{SG.i=i+1;SG.audio.play();clearInterval(SG.timer);SG.timer=setInterval(sgTick,80);paintSong()}}
+function sgFinish(){clearInterval(SG.timer);SG.audio&&SG.audio.pause();SG.state="done";const r=sgSummary(),st=S.songStats[SG.song.id]||{best:0,plays:0};st.plays++;st.best=Math.max(st.best,r.pct);S.songStats[SG.song.id]=st;save();paintSong()}
+const songHead=()=>`<div class="row"><button class="mini" data-act="sgBack">← Qo‘shiqlar</button><span class="grow"></span></div>`;
+function v_songs(){const sg=SG;
+ if(sg.mode==="new")return `${songHead()}<h1>Yangi qo‘shiq</h1><section class="card"><label class="f">Nomi<input id="sn" autocomplete="off"></label><label class="f">Ijrochi (ixtiyoriy)<input id="sa" autocomplete="off"></label><label class="f">Qo‘shiq matni<textarea id="sl" rows="12" placeholder="Matnni shu yerga joylang, har satr alohida qatorda. O‘zingiz tanlagan so‘zlarni {jingalak qavs} ichiga oling. Belgilamasangiz, so‘zlar avtomatik tanlanadi."></textarea></label><label class="f">Audio fayl (mp3, m4a, wav)<input type="file" id="sf" accept="audio/*"></label><label class="f">Qiyinlik<select id="sv"><option value="0">Oson: har 3 satrda 1 so‘z</option><option value="1" selected>O‘rta: har 2 satrda 1 so‘z</option><option value="2">Qiyin: deyarli har satrda 1–2 so‘z</option></select></label><div class="row"><button class="btn" data-act="sgCreate">Saqlash va sinxronlash</button></div><p class="muted">Matn va audio faqat shu brauzerda saqlanadi, hech qayerga yuklanmaydi.</p></section>`;
+ if(sg.mode==="relink")return `${songHead()}<h1>${esc(sg.song.title)}</h1><section class="card"><p>Audio fayl brauzer xotirasida topilmadi. Faylni qayta tanlang:</p><input type="file" id="rf" accept="audio/*"><div class="row"><button class="btn" data-act="sgRelink">Saqlash</button></div></section>`;
+ if(sg.mode==="sync"){const s=sg.song,n=s.lines.length,a=sg.audio;return `${songHead()}<h1>Sinxronlash</h1><section class="card"><p><b>1)</b> Qo‘shiqni boshlang. <b>2)</b> Har satr boshlanganda <b>“Satr boshlandi”</b> yoki <b>Space</b> ni bosing. <b>3)</b> Oxirida saqlang.</p><div class="row"><button class="btn" data-act="sgSyncPlay">${a&&!a.paused?"Pauza":"▶ Boshlash"}</button><button class="mini" data-act="sgSeek" data-d="-3">−3 s</button><button class="mini" data-act="sgSeek" data-d="3">+3 s</button><select id="spd" aria-label="Tezlik"><option value="1">1×</option><option value="0.75">0.75×</option><option value="0.5">0.5×</option></select><span id="ptime" class="clock"></span></div></section><section class="card"><p class="muted">Keyingi satr:</p><p class="prompt">${sg.k<n?esc(s.lines[sg.k].t):"Hammasi belgilandi"}</p><div class="row"><button class="btn big2" data-act="sgMark" ${sg.k>=n?"disabled":""}>Satr boshlandi (Space)</button><button class="btn ghost" data-act="sgUndo">Orqaga</button></div></section><section class="card"><h2>Satrlar</h2>${s.lines.map((l,i)=>`<div class="srow"><input type="number" step="0.1" min="0" class="tin" data-t="${i}" value="${l.start==null?"":l.start.toFixed(1)}" aria-label="${i+1}-satr vaqti (soniya)"><button class="mini" data-act="sgJump" data-i="${i}">▶</button><span>${esc(l.t)}</span></div>`).join("")}</section><div class="row"><button class="btn" data-act="sgSaveSync">Saqlash va mashq qilish</button></div>`}
+ if(sg.mode==="play")return `${songHead()}<h1>${esc(sg.song.title)}</h1><section class="card"><div class="row" id="sgctl"></div></section><section class="card lyr" id="songarea"></section>`;
+ const card=(s,demo)=>{const st=S.songStats[s.id],ok=demo||synced(s);return `<section class="card"><div class="row"><div class="grow"><h2>${esc(s.title)}</h2><p class="muted">${esc(s.artist||"")}${s.artist?" · ":""}${s.lines.length} satr${st?" · eng yaxshi "+st.best+"%":""}</p></div><button class="btn" data-act="sgPlay" data-id="${esc(s.id)}">${ok?"Boshlash":"Sinxronlash"}</button>${demo?"":`<button class="mini" data-act="sgResync" data-id="${esc(s.id)}">Sinxron</button><button class="mini" data-act="sgDel" data-id="${esc(s.id)}">${S.delSong===s.id?"Tasdiqlash":"O‘chirish"}</button>`}</div></section>`};
+ return `<h1>Qo‘shiq bilan Listening</h1><section class="card"><p>Qo‘shiqni eshitasiz va tushib qolgan so‘zni yozasiz. <b>To‘g‘ri yozmaguncha qo‘shiq davom etmaydi.</b></p><p class="muted">Qo‘shiq matni va audio faylini o‘zingiz qo‘shasiz. Avval “Sinxronlash” qilinadi: qo‘shiq ijrosida har satr qachon boshlanishini belgilaysiz.</p><div class="row"><button class="btn" data-act="sgNew">+ Yangi qo‘shiq qo‘shish</button></div></section>${card(DEMO,true)}${S.songs.map(s=>card(s,false)).join("")}`}
+document.addEventListener("keydown",e=>{if(view!=="songs")return;if(SG.mode==="sync"&&e.code==="Space"&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();ACT.sgMark()}
+ if(SG.mode==="play"&&e.key==="Enter"&&e.target.matches&&e.target.matches("input.gap[data-g]")){e.preventDefault();ACT.sgCheck()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.t!==undefined&&SG.mode==="sync"){const v=parseFloat(t.value);SG.song.lines[+t.dataset.t].start=isNaN(v)?null:Math.max(0,v);SG.k=Math.max(0,SG.song.lines.findIndex(l=>l.start==null));if(SG.k<0)SG.k=SG.song.lines.length;save()}
+ if(t.id==="spd"&&SG.audio)SG.audio.playbackRate=+t.value});
+function sgPtime(){const el=$("#ptime"),a=SG.audio;if(el&&a)el.textContent=a.currentTime.toFixed(1)+" / "+(a.duration||0).toFixed(0)+" s"}
+async function sgOpenSync(song){SG.song=song;SG.mode="sync";SG.k=Math.max(0,song.lines.findIndex(l=>l.start==null));if(SG.k<0||song.lines.every(l=>l.start!=null))SG.k=synced(song)?song.lines.length:Math.max(0,song.lines.findIndex(l=>l.start==null));
+ if(!(await loadAudio(song))){SG.mode="relink";SG.after="sync"}render();clearInterval(SG.pt);SG.pt=setInterval(sgPtime,200)}
+async function sgOpenPlay(song){SG.song=song;SG.res={};SG.state="idle";SG.tries=0;
+ if(!song.tts&&!(await loadAudio(song))){SG.mode="relink";SG.after="play";return render()}
+ if(song.tts)sgLeave();SG.mode="play";render();paintSong()}
+
+function paintSongCtl(){const c=$("#sgctl");if(!c)return;const keep=$$("#songarea input.gap").map(x=>[x.value,x.className]);c.innerHTML=`<button class="btn" data-act="sgCheck">Tekshirish (Enter)</button><button class="btn ghost" data-act="sgReplay">↻ Satrni qayta eshitish</button><button class="mini" data-act="sgHint">Birinchi harf</button>${SG.tries>=2?`<button class="mini" data-act="sgReveal">Ko‘rsat</button>`:""}<span class="muted">Xato bor. Qayta eshitib, yana urining.</span>`}
+
+/* ---------- diktant rejimi ---------- */
+const DSENT=[[
+"My brother usually studies in the library.","We are going to visit our grandparents tomorrow.","The train to Samarkand leaves at seven thirty.","She forgot her umbrella on the bus again.","Please turn off your phone during the lesson.","I have been learning English for three years.","The weather was surprisingly warm last weekend.","He asked me to send the report by Friday.","There is a small bakery near the station.","Could you tell me where the post office is?"],[
+"If I had more free time, I would join a music club at the university.","The lecture was so crowded that many students had to stand at the back.","She has lived in Namangan since she was a little girl.","Although it was raining heavily, the festival continued as planned.","I would rather take the bus than drive in the city centre.","The manager suggested that we should reschedule the meeting for next week.","Neither of the candidates was prepared for the final interview.","He apologised for being late and promised it would not happen again.","They have already booked a hotel by the lake for the holidays.","By the time we arrived, the concert had already started."],[
+"Despite the growing popularity of online courses, many learners still prefer the discipline of a traditional classroom.","Had I known about the traffic, I would have left the house an hour earlier.","The researchers concluded that regular exercise significantly improves concentration and long-term memory.","Not only did she pass the exam, but she also received the highest score in her group.","It is widely believed that young people spend too much time on social media and too little on reading.","The city council has decided to ban cars from the old town in order to reduce pollution.","Whatever you decide, make sure that you can explain your reasons clearly and confidently.","The new regulations will come into effect at the beginning of next month, according to the ministry.","Rather than complaining about the problem, she took the initiative and organised a cleaning day.","Unless the government invests more in public transport, congestion is likely to get worse."]];
+S.dict=S.dict||{lv:1,best:{}};
+const DI={mode:"menu",items:[],i:0,res:[],shown:false,last:null};
+function dWords(t){return t.split(/\s+/).map(w=>norm(w)).filter(Boolean)}
+function dDiff(target,typed){const a=dWords(target),b=dWords(typed),n=a.length,m=b.length,L=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const out=[],extra=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){out.push([a[i],1]);i++;j++}else if(L[i+1][j]>=L[i][j+1]){out.push([a[i],0]);i++}else{extra.push(b[j]);j++}}
+ while(i<n)out.push([a[i++],0]);while(j<m)extra.push(b[j++]);return {out,extra,ok:L[0][0],total:n}}
+function dPlay(slow){const it=DI.items[DI.i];if(!it)return;const r=S.rate;S.rate=slow?0.7:0.95;say([{v:"A",t:it}],"dict");S.rate=r}
+function v_dict(){const d=DI;
+ if(d.mode==="run"){const it=d.items[d.i],n=d.items.length;return `<div class="row"><button class="mini" data-act="dBack">← Chiqish</button><span class="grow"></span><span class="pill">${d.i+1}/${n}</span></div><h1>Diktant</h1><section class="card"><div class="row"><button class="btn" data-act="dPlay">▶ Eshitish</button><button class="btn ghost" data-act="dSlow">🐢 Sekin</button></div><label class="f">Eshitganingizni yozing<textarea id="dtxt" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" ${d.shown?"disabled":""}>${d.shown?esc(d.last.typed):""}</textarea></label>${d.shown?(()=>{const r=d.last.r;return `<p class="prompt">${r.out.map(([w,k])=>`<span class="rw ${k?"ok":"no"}">${esc(w)}</span>`).join(" ")}</p>${r.extra.length?`<p class="muted">Ortiqcha so‘zlar: ${r.extra.map(esc).join(", ")}</p>`:""}<p><b>${d.last.pct}%</b> to‘g‘ri · to‘g‘ri gap: <i>${esc(it)}</i></p><div class="row"><button class="btn" data-act="dNext">${d.i+1>=n?"Natija":"Keyingisi"}</button></div>`})():`<div class="row"><button class="btn" data-act="dCheck">Tekshirish</button></div><p class="muted">Istagancha qayta eshitishingiz mumkin. Imlo va so‘zlar tekshiriladi, bosh harf va tinish belgilari hisobga olinmaydi.</p>`}</section>`}
+ if(d.mode==="done"){const avg=Math.round(d.res.reduce((a,b)=>a+b,0)/d.res.length);return `<h1>Diktant natijasi</h1><section class="card"><p class="big">${avg}%</p><p class="muted">Eng yaxshi (${["oson","o‘rta","qiyin"][S.dict.lv]}): ${S.dict.best[S.dict.lv]}%</p><div class="row"><button class="btn" data-act="dStart">Yana</button><button class="btn ghost" data-act="dBack">Menyu</button></div></section>`}
+ return `<h1>Diktant</h1><section class="card"><p>Gapni eshitasiz va aynan yozasiz. Spelling va so‘zlarni eshitib ushlash uchun eng yaxshi mashq.</p><label class="f">Daraja<select id="dlv">${["Oson (qisqa gaplar)","O‘rta","Qiyin (C1 uslubi, uzun gaplar)"].map((x,i)=>`<option value="${i}" ${S.dict.lv===i?"selected":""}>${x}</option>`).join("")}</select></label><div class="row"><button class="btn" data-act="dStart">5 ta gapni boshlash</button></div>${hasTTS?"":`<p class="notice">Bu brauzerda ovoz yo‘q. Chrome yoki Edge ishlating.</p>`}</section>`}
+document.addEventListener("change",e=>{if(e.target.id==="dlv"){S.dict.lv=+e.target.value;save()}});
+
+const VIEWS={home:v_home,practice:v_practice,guide:v_guide,songs:v_songs,dict:v_dict,results:v_results};let view="home";
+function render(){$("#main").innerHTML=VIEWS[view]();$$("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===view?"page":"false"));if(view==="practice"){paintClock();paintPlay()}}
+function go(v){stopAudio();if(view==="songs"&&v!=="songs"){sgLeave();SG.mode="list"}if(view==="dict"&&v!=="dict")DI.mode="menu";view=v;S.confirm=S.quit=false;render();scrollTo(0,0)}
+const ACT={
+ nav:b=>go(b.dataset.v),
+ start:b=>{if(S.session&&!S.session.done){toast("Avval boshlangan mashqni yakunlang yoki bekor qiling");return go("practice")}startSession(b.dataset.t,[...b.dataset.p].map(Number))},
+ part:b=>{stopAudio();S.session.i=+b.dataset.i;save();render();scrollTo(0,0)},
+ pause:()=>{stopAudio();S.session.run=!S.session.run;save();render()},
+ finish:()=>{if(!S.confirm){S.confirm=true;render();setTimeout(()=>{if(S.confirm){S.confirm=false;if(view==="practice")render()}},4000);return}S.confirm=false;finish()},
+ quit:()=>{if(!S.quit){S.quit=true;render();setTimeout(()=>{if(S.quit){S.quit=false;if(view==="practice")render()}},4000);return}S.quit=false;stopAudio();S.session=null;save();render()},
+ close:()=>{stopAudio();S.session=null;save();go("practice")},
+ review:b=>{const a=S.attempts.find(x=>x.id==b.dataset.id);if(!a?.review)return;if(S.session&&!S.session.done)return toast("Avval boshlangan mashqni yakunlang");S.attempts.splice(S.attempts.indexOf(a),1);S.attempts.unshift(a);S.session={...structuredClone(a.review),i:0,done:true,total:a.spent,spent:a.spent,run:false,full:a.full,plays:{}};go("practice")},
+ play:b=>{const id=b.dataset.id,s=S.session;if(playing===id)return stopAudio();if(s&&!s.done&&S.once&&(s.plays[id]||0)>=1)return toast("Imtihon rejimida audio bir marta eshittiriladi");if(s&&!s.done){s.plays[id]=(s.plays[id]||0)+1;save()}say(clip(id),id)},
+ tryvoice:()=>say([{v:"A",t:"Good morning. This is the first voice."},{v:"B",t:"And this is the second voice. Can you hear us clearly?"}],"test"),
+ explain:async b=>{const s=S.session,[n,i]=b.dataset.id.split("-").map(Number),P=partOf(s,n),q=P.q[i],box=$("#ex"+b.dataset.id);b.disabled=true;box.textContent="Yozilmoqda…";
+  const segs=P.audio||q.audio;try{box.textContent=await ai(`Explain in simple Uzbek (Latin), plain text, max 90 words, why the correct answer is right and the learner's answer is wrong. Quote the key English sentence from the transcript.\nTRANSCRIPT:\n${trText(segs)}\n${P.notes?"NOTES: "+P.notes+"\n":""}${P.bank?"OPTIONS: "+P.bank.join(" | ")+"\n":""}QUESTION ${START[n-1]+i+1}: ${q.t||"gap ["+(i+1)+"]"}\nCORRECT: ${ansText(P,q)}\nLEARNER: ${isGap(q)?s.ans[b.dataset.id]||"-":(P.bank||q.o)[s.ans[b.dataset.id]]||"-"}`)}catch(e){box.textContent=errText(e);b.disabled=false}},
+ saveKey:()=>{const k=$("#gkey").value.trim();gModel=$("#gmodel").value.trim()||"gemini-4-hydrogen";if(k)gKey=k;if(!gKey)return toast("Kalit kiritilmadi");try{localStorage.setItem(KEY,gKey);localStorage.setItem(MODEL,gModel)}catch(e){}render();toast("Saqlandi")},
+ delKey:()=>{gKey="";try{localStorage.removeItem(KEY)}catch(e){}render();toast("Kalit o‘chirildi")},
+ theme:()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("bonuWriting.v1.theme",r.dataset.theme)}catch(e){}}};
+Object.assign(ACT,{
+ sgNew:()=>{SG.mode="new";render()},
+ sgBack:()=>{sgLeave();SG.mode="list";S.delSong=null;render()},
+ sgCreate:async()=>{const title=$("#sn").value.trim(),f=$("#sf").files[0],lv=+$("#sv").value,lines=parseLyrics($("#sl").value,lv);if(!title||lines.length<2||!f)return toast("Nom, matn (kamida 2 satr) va audio fayl kerak");
+  const song={id:"s"+Date.now(),title,artist:$("#sa").value.trim(),level:lv,lines};try{await idbPut(song.id,f)}catch(e){return toast("Audio fayl brauzerga saqlanmadi")}S.songs.push(song);save();sgOpenSync(song)},
+ sgRelink:async()=>{const f=$("#rf").files[0];if(!f)return toast("Fayl tanlang");try{await idbPut(SG.song.id,f)}catch(e){return toast("Saqlanmadi")}const s=SG.song;SG.after==="play"?sgOpenPlay(s):sgOpenSync(s)},
+ sgPlay:b=>{const s=b.dataset.id==="demo"?DEMO:S.songs.find(x=>x.id===b.dataset.id);if(!s)return;if(!s.tts&&!synced(s))return sgOpenSync(s);sgOpenPlay(s)},
+ sgResync:b=>{const s=S.songs.find(x=>x.id===b.dataset.id);s&&sgOpenSync(s)},
+ sgDel:async b=>{if(S.delSong!==b.dataset.id){S.delSong=b.dataset.id;render();return}try{await idbDel(b.dataset.id)}catch(e){}S.songs=S.songs.filter(x=>x.id!==b.dataset.id);S.delSong=null;save();render()},
+ sgSyncPlay:()=>{const a=SG.audio;if(!a)return;a.paused?a.play():a.pause();render()},
+ sgSeek:b=>{if(SG.audio)SG.audio.currentTime=Math.max(0,SG.audio.currentTime+Number(b.dataset.d))},
+ sgJump:b=>{const l=SG.song.lines[+b.dataset.i];if(SG.audio&&l.start!=null){SG.audio.currentTime=l.start;SG.audio.play()}},
+ sgMark:()=>{const a=SG.audio,n=SG.song.lines.length;if(!a||SG.k>=n)return;if(a.paused)return toast("Avval qo‘shiqni boshlang");SG.song.lines[SG.k].start=Math.max(0,a.currentTime-0.2);SG.k++;save();render()},
+ sgUndo:()=>{if(SG.k>0){SG.k--;SG.song.lines[SG.k].start=null;save();render()}},
+ sgSaveSync:()=>{if(!synced(SG.song))return toast("Hamma satrga vaqt kiriting, vaqtlar o‘sib borsin");save();const s=SG.song;sgOpenPlay(s)},
+ sgStart:()=>{SG.res={};SG.state="idle";sgPlayLine(0)},
+ sgPause:()=>{if(SG.paused){SG.paused=false;if(SG.song.tts)sgPlayLine(SG.i);else{SG.audio.play();clearInterval(SG.timer);SG.timer=setInterval(sgTick,80)}}else{SG.paused=true;clearInterval(SG.timer);if(SG.song.tts){stopAudio()}else SG.audio.pause()}paintSong()},
+ sgReplay:()=>{stopAudio();SG.audio&&SG.audio.pause();clearInterval(SG.timer);const i=SG.i;sgPlayLine(i)},
+ sgHint:()=>{const i=SG.i,ln=SG.song.lines[i],toks=ln.t.split(/\s+/);const f=$("#songarea input.gap:not(.ok)");if(!f)return;const core=tokParts(toks[+f.dataset.g])[1];f.value=core[0];f.focus()},
+ sgCheck:()=>{if(SG.state!=="ask")return;const i=SG.i,toks=SG.song.lines[i].t.split(/\s+/);let all=true;$$("#songarea input.gap").forEach(inp=>{const ok=norm(inp.value)===norm(tokParts(toks[+inp.dataset.g])[1]);inp.classList.toggle("ok",ok);inp.classList.toggle("no",!ok);if(!ok)all=false});
+  if(all)return sgResume(i,SG.tries===0);SG.tries++;const c=$("#sgctl");paintSongCtl()},
+ sgReveal:()=>{sgResume(SG.i,false)}});
+Object.assign(ACT,{dStart:()=>{const pool=DSENT[S.dict.lv].slice().sort(()=>Math.random()-.5).slice(0,5);Object.assign(DI,{mode:"run",items:pool,i:0,res:[],shown:false,last:null});render();dPlay()},
+ dBack:()=>{stopAudio();DI.mode="menu";render()},dPlay:()=>dPlay(false),dSlow:()=>dPlay(true),
+ dCheck:()=>{const typed=$("#dtxt").value;if(!typed.trim())return toast("Avval yozing");const it=DI.items[DI.i],r=dDiff(it,typed),pct=Math.max(0,Math.round(100*(r.ok-Math.max(0,r.extra.length*0.5))/r.total));DI.res.push(pct);DI.last={typed,r,pct};DI.shown=true;render()},
+ dNext:()=>{DI.i++;DI.shown=false;if(DI.i>=DI.items.length){const avg=Math.round(DI.res.reduce((a,b)=>a+b,0)/DI.res.length);S.dict.best[S.dict.lv]=Math.max(S.dict.best[S.dict.lv]||0,avg);save();DI.mode="done";render()}else{render();dPlay()}}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b)});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="rate"){S.rate=+t.value;$("#rv").textContent=S.rate.toFixed(2);save();return}const id=t.dataset.q;if(id&&S.session&&!S.session.done){S.session.ans[id]=t.value;save();const s=S.session;$$(".ttab").forEach((x,i)=>{const m=s.parts[i],X=partOf(s,m);x.querySelector("small").textContent=X.q.filter((q,j)=>String(s.ans[m+"-"+j]??"").trim()!=="").length+"/"+X.q.length})}});
+document.addEventListener("change",e=>{const t=e.target,k=t.dataset.s;if(!k||k==="rate")return;if(k==="vA"||k==="vB")S[k]=t.value;else if(k==="once")S.once=t.checked;else if(k==="exam")S.exam=t.value;else S[k]=Math.max(0,Math.min(75,Math.round(+t.value||(k==="target"?65:0))));save();if(k!=="vA"&&k!=="vB"&&k!=="once")render()});
+try{const t=lsGet("bonuWriting.v1.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+render();
+</script>
+</body>
+</html>
